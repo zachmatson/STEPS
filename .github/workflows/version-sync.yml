@@ -1,0 +1,36 @@
+name: Version Sync
+
+# Every version number in the project (Rust crates, CITATION.cff, the portal npm package)
+# must be identical, and Cargo.lock must be up to date.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Check Cargo.lock is up to date
+      run: |
+        if ! cargo metadata --locked --format-version 1 > /dev/null; then
+          echo "Cargo.lock is out of date: run cargo build and commit the result" >&2
+          exit 1
+        fi
+    - name: Check all version numbers match
+      shell: bash
+      run: |
+        entries=$(cargo metadata --no-deps --format-version 1 \
+          | jq -r '.packages[] | "\(.name)=\(.version)"')
+        entries+=$'\n'"CITATION.cff=$(sed -n 's/^version: *//p' CITATION.cff | tr -d "\"'")"
+        entries+=$'\n'"portal/package.json=$(jq -r '.version' portal/package.json)"
+        entries+=$'\n'"portal/package-lock.json=$(jq -r '.version' portal/package-lock.json)"
+        entries+=$'\n'"portal/package-lock.json (root package)=$(jq -r '.packages[""].version' portal/package-lock.json)"
+
+        echo "$entries"
+        if [ "$(cut -d= -f2 <<<"$entries" | sort -u | wc -l)" -ne 1 ]; then
+          echo "Version mismatch: all of the versions above must be identical" >&2
+          exit 1
+        fi

@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "WASM adapter exposing the STEPS simulation to the web portal"
+publish = false
 
 [lib]
 crate-type = ["cdylib"]
@@ -18,6 +19,6 @@ create_typescript_interface = { path = "./create_typescript_interface" }
 js-sys = "0.3.57"
 serde = "1.0"
 serde-wasm-bindgen = "0.4.3"
-steps_core = { path = "../core" }
+steps_core = { workspace = true }
 web-sys = { version = "0.3", features = ["Blob", "Url"] }
 wasm-bindgen = { version = "0.2", features = ["serde-serialize"] }

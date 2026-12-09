@@ -1,0 +1,66 @@
+name: Publish
+
+# Merging a pull request labeled "release" publishes steps_core and steps_cli to
+# crates.io and creates the matching GitHub Release. The version comes from Cargo.toml.
+# Uses crates.io Trusted Publishing, so this file must be named publish.yml.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    types: [ closed ]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'zachmatson/STEPS' &&
+      github.event.pull_request.merged == true &&
+      contains(github.event.pull_request.labels.*.name, 'release')
+    runs-on: ubuntu-latest
+    environment: publish
+    permissions:
+      contents: write   # create the tag and GitHub Release
+      id-token: write   # Trusted Publishing OIDC token exchange
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.pull_request.merge_commit_sha }}
+        persist-credentials: false
+    - name: Get the version
+      id: version
+      run: |
+        version=$(cargo metadata --no-deps --format-version 1 \
+          | jq -r '.packages[] | select(.name == "steps_cli") | .version')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - uses: rust-lang/crates-io-auth-action@v1
+      id: auth
+    - name: Publish to crates.io
+      env:
+        CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        # Skip crates already published, so a failed run can simply be re-run.
+        for crate in steps_core steps_cli; do
+          status=$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY" \
+            "https://crates.io/api/v1/crates/$crate/$VERSION")
+          if [ "$status" = "200" ]; then
+            echo "$crate $VERSION is already published, skipping"
+          else
+            cargo publish -p "$crate"
+          fi
+        done
+    - name: Create tag and GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ steps.version.outputs.version }}
+        TARGET: ${{ github.event.pull_request.merge_commit_sha }}
+      run: |
+        if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+          echo "Release v$VERSION already exists, skipping"
+        else
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
+            --title "STEPS v$VERSION" --generate-notes
+        fi

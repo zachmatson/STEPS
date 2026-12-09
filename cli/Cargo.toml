@@ -17,7 +17,7 @@ anyhow = { workspace = true }
 clap = { workspace = true, features = ["derive"] }
 indicatif = { workspace = true }
 itertools = { workspace = true }
-steps_core = { path = "../core" }
+steps_core = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
