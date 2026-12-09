@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "Proc macro generating TypeScript interface definitions for the STEPS portal adapter"
+publish = false
 
 [lib]
 proc-macro = true

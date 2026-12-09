@@ -1,0 +1,41 @@
+name: Release Check
+
+# Validates pull requests labeled "release" before they are merged. Merging such a
+# pull request publishes to crates.io (see publish.yml). Version numbers agreeing is
+# checked separately by version-sync.yml.
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    types: [ opened, synchronize, reopened, labeled, unlabeled ]
+
+jobs:
+  check:
+    if: contains(github.event.pull_request.labels.*.name, 'release')
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+    - name: Get the version
+      id: version
+      run: |
+        version=$(cargo metadata --no-deps --format-version 1 \
+          | jq -r '.packages[] | select(.name == "steps_cli") | .version')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+    - name: Check the version is new
+      env:
+        VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        if git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null; then
+          echo "Tag v$VERSION already exists" >&2
+          exit 1
+        fi
+        latest=$(git tag --list 'v*' | sort -V | tail -n 1)
+        if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "${latest#v}" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+          echo "Version $VERSION is not newer than the latest tag $latest" >&2
+          exit 1
+        fi
+    - name: Check the crates can be published
+      run: cargo publish --workspace --dry-run
