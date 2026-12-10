@@ -6,21 +6,36 @@
 [![User Manual DOI badge](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.16690373-blue.svg)](https://doi.org/10.5281/zenodo.16690373 "STEPS User Manual on Zenodo")
 [![License badge](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0 "GNU General Public License v3.0")
 
+[![steps_core crates.io badge](https://img.shields.io/crates/v/steps_core?label=crates.io%3A%20steps_core)](https://crates.io/crates/steps_core "steps_core on crates.io")
+[![steps_cli crates.io badge](https://img.shields.io/crates/v/steps_cli?label=crates.io%3A%20steps_cli)](https://crates.io/crates/steps_cli "steps_cli on crates.io")
+[![steps_core docs.rs badge](https://img.shields.io/badge/docs.rs-steps__core-brightgreen)](https://docs.rs/steps_core "steps_core API documentation on docs.rs")
+[![steps_cli docs.rs badge](https://img.shields.io/badge/docs.rs-steps__cli-brightgreen)](https://docs.rs/steps_cli "steps_cli API documentation on docs.rs")
+
 Inspired by [The Long-Term Evolution Experiment](https://the-ltee.org), Serially Transferred Evolving Population Simulator (aka STEPS) models the dynamics of asexual populations as they grow and evolve throughout a serial transfer experiment. Information regarding how to install, compile, and run STEPS can all be found in the [User Manual](https://github.com/zachmatson/STEPS/blob/main/STEPS_User_Manual.pdf) file along with other helpful information such as: example runs and how to interpret them, core assumptions made by model, and a walk through of [web-based version](https://steps.the-ltee.org). Basic installation, run, and compilation instructions can also be found below.
 
 STEPS simulations can be run and visualized in-browser, without installation, from the [STEPS Portal](https://steps.the-ltee.org). Data from the portal can also be downloaded for further analysis. Some advanced features, such as sequencing data, are not available from the portal.
 
 <p align="center">
-  <img src="assets/logo.png" alt="STEPS logo: a step-like fitness trajectory spelling out S T E P S" width="420">
+  <img src="https://raw.githubusercontent.com/zachmatson/STEPS/main/assets/logo.png" alt="STEPS logo: a step-like fitness trajectory spelling out S T E P S" width="420">
 </p>
 
 ## Instructions to build and run:
+
+### Install from crates.io
+
+1. Install Rust and Cargo using [rustup](https://www.rust-lang.org/tools/install)
+2. Run `cargo install steps_cli`. This compiles in release mode and installs the `steps` executable to Cargo's bin directory (`~/.cargo/bin` by default)
+3. Run `steps help` for usage instructions
+
+To target the specific CPU of your machine, run `RUSTFLAGS="-C target-cpu=native" cargo install steps_cli` instead (see [Compilation Options](#compilation-options) for other options).
+
+### Build locally from source
 
 1. Install Rust and Cargo using [rustup](https://www.rust-lang.org/tools/install)
 2. Navigate to the root directory of the project
 3. Compile as described below
 4. Test your local build with `cargo test`
-4. Run `./target/release/steps help` or `./target/debug/steps help` for usage instructions
+5. Run `./target/release/steps help` or `./target/debug/steps help` for usage instructions
 
 ## Compilation Options
 

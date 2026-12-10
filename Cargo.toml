@@ -8,6 +8,7 @@ version = "2.0.1"
 license = "GPL-3.0-only"
 repository = "https://github.com/zachmatson/STEPS"
 description = "Serially Transferred Evolving Population Simulator"
+readme = "README.md"
 keywords = ["evolution", "simulation", "population-genetics", "microbiology"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
