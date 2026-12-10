@@ -7,7 +7,7 @@ abstract: >-
   mutations arising during growth and periodic bottlenecks imposing genetic
   drift.
 type: software
-version: 2.0.1
+version: 2.0.2
 license: GPL-3.0-only
 repository-code: https://github.com/zachmatson/STEPS
 authors:
