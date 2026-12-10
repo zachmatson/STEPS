@@ -1,8 +1,6 @@
-//! Library for concerns and functions specific to the STEPS CLI, rather than the STEPS library
+//! Library backing the `steps` command-line executable.
 //!
-//! This is kept separate to "dogfood" the STEPS lib interface by making the CLI use it,
-//! to prevent overly tight coupling of the CLI and the main lib, and to keep CLI concerns totally
-//! out of the public STEPS interface.
+//! See the [README on GitHub](https://github.com/zachmatson/STEPS#readme) for installation and usage instructions.
 
 use std::time;
 
